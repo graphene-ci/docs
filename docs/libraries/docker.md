@@ -127,7 +127,15 @@ docker bridge, or on the loopback for a container on the host network — which
 stamps the run on everything that arrives and forwards it into Graphene. A
 tool that speaks OpenTelemetry (a test suite, stroppy) reports into the run's
 logs, metrics and traces with no configuration; the container never sees the
-server's address or a token. See [observability](../concepts/observability.md).
+server's address or a token.
+
+The environment also carries the W3C context of the activity that starts the
+container — `TRACEPARENT`, `TRACESTATE`, `BAGGAGE`; a `TRACEPARENT` the spec
+sets itself wins. For a job the activity span is the parent of the job's spans.
+For a container record, which outlives the activity that started it, it is a
+link by convention: a tool that honors it adds it as a link on its own roots.
+Whether a given SDK reads `TRACEPARENT` from the environment is that SDK's
+affair. See [observability](../concepts/observability.md).
 
 ## Job
 

@@ -52,6 +52,23 @@ physical disk — name, size, rotational, transport, model, serial and its
 out; what is mounted where is not a fact but a [mount record](../libraries/host.md#disks).
 Facts are what the box is, read at connect: a hardware key, not live state.
 
+The processor identity is among them, because two hosts with the same core
+count can be different silicon:
+
+- `cpu.modelName` and `cpu.vendorId` — from `/proc/cpuinfo`;
+- `cpu.sockets`, `cpu.coresPerSocket`, `cpu.threadsPerCore` — from sysfs
+  topology (`/proc/cpuinfo` counts them where a hypervisor reports no core ids);
+- `cpu.baseMhz` and `cpu.maxMhz` — from cpufreq, absent on many VMs;
+- `cpu.numaNodes`.
+- `systemVendor` — the DMI system vendor: the hypervisor on a VM, the hardware
+  maker on bare metal;
+- `virtualized` — the CPU's `hypervisor` flag; this is what tells a VM from
+  bare metal.
+
+A hardware fingerprint keys on the model, the vendor, the topology and the NUMA
+count, never on the frequencies: they scale. A field its source lacks stays
+empty; facts never keep an agent from connecting.
+
 ## Capabilities are written, never discovered
 
 What a machine CAN do is written onto its record by a publisher — an

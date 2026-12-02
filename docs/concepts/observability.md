@@ -40,6 +40,30 @@ not sampled by the beat, and its last lines and samples are read before it is
 removed. This makes library resources observable without each
 library inventing a transport.
 
+## One run, one trace
+
+A run is one trace. The span that starts the run workflow is its root, and
+everything the run starts continues it: the run's activities, and the records it
+declares — agents, containers, volumes, Kubernetes objects — with their own
+activities. Before the start each of those records was a trace of its own, tied
+to the run by the `graphene.run` attribute only; the attribute still carries the
+correlation where a trace cannot.
+
+The parent is set at start and never after. A signal or an update that arrives
+from elsewhere — `graphenectl`, another record, a timer — opens its span in the
+signaler's trace and does not move the running record into it. For the same
+reason only starts are traced on the client side: the system polls records with
+describe every few seconds, and a span per poll would bury the traces.
+
+Two consequences:
+
+- A child run (`pipeline.Run`, `RunAll`) continues its parent's trace. A run
+  started by a schedule does not continue the pipeline record's trace — it is
+  detached, or every run of a pipeline would lie in one trace.
+- The Go SDK opens no user spans inside workflow code. A stage is what the
+  activities of that stage look like: their `StartActivity` spans, or an
+  `obs.Span` inside an activity body.
+
 ## Telemetry of workload containers
 
 The tool a pipeline runs — a test suite, stroppy, a benchmark — speaks
@@ -54,6 +78,17 @@ credential, the path the executor's own telemetry takes. A workload cannot
 claim another run or namespace: whatever it wrote there is replaced. Its
 signals then answer to the run's `ref+query` like the executor's do, and
 `graphene.role` tells them apart.
+
+The docker library also puts the W3C context of the activity that starts the
+container into its environment: `TRACEPARENT`, `TRACESTATE` and `BAGGAGE` (a
+`TRACEPARENT` the spec sets itself wins). For a job the activity span is the
+parent — the activity lives as long as the job, and the job's spans nest under
+it. For a long-lived container record it is a **link** by convention: the
+activity ends when the container has started, so the tool starts its own roots
+linked to that start. Whether an SDK reads `TRACEPARENT` from the environment is
+that SDK's affair — check the tool. A service kept on a stand and used by
+another run is not in that run's trace through start-time context at all; that
+takes per-request propagation, which is the tool's side.
 
 ## A record's signals are its own
 
