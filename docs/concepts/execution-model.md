@@ -147,6 +147,14 @@ sequenceDiagram
 The agent is a host, not an executor: it brings the container up and
 watches it, but never looks inside the actions.
 
+The server's call that brings the container up precedes the FIRST call of
+a run on a machine only; the calls after it go straight to the machine,
+and each costs about half the run's history it cost when every call was
+preceded by it. Should the machine's container go away between two calls —
+the machine rebooted, the container was lost — the next call is not started
+within a minute: it is then made again behind a fresh call that brings the
+container up. That call never ran, so nothing runs twice.
+
 ## The recording pass
 
 Before the run starts, the pipeline function executes once in
