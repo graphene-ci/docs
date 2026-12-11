@@ -174,3 +174,27 @@ flowchart TD
     Tr --> TTL["transferred with a lifetime:<br/>the server deletes them when it expires"]
     E --> C["containers: the managed executor<br/>and the machine containers come down"]
 ```
+
+## The run's history is a budget
+
+A run is one workflow, and it has no continuation: the function a run
+executes is an ordinary program with live state, which cannot be carried
+into a new history. Temporal ends a workflow at its history limit — 51,200
+events or 50 MB — and a run ended that way runs none of its teardown.
+
+History grows with what the workflow does, not with time:
+
+- an activity call, a timer, a signal into the run and each domain event
+  it emits cost events of the run's own history;
+- waiting in a loop — a timer and an activity every few seconds — spends
+  about 17,000 events an hour. That is three hours of life.
+
+So a long run waits inside an activity, not in the workflow. An activity
+that polls and heartbeats writes nothing to the history while nothing
+changes, and its heartbeat details carry the progress. A signal or a domain
+event in the run's history marks a decision that changed — a step started,
+failed, completed — never progress.
+
+A run killed without its teardown — the history limit is one way — has its
+leftovers taken down by the server: it finds the records of a run that is
+over and tears them down, as the run itself would have.

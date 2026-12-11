@@ -100,7 +100,15 @@ an agent record is deleted, everything still running on that machine is
 deleted first, whoever owns it, while the machine can still be served. A run
 that is over can be deleted through the API — `graphenectl delete run/<id>`
 takes down what it left behind; a running one is cancelled and tears itself
-down.
+down. The server does the same by itself for a run that died without its
+teardown — Temporal ends a run at its history limit exactly so: on its
+tick it finds the records of a run that is over and tears them down. A
+record handed to a stand is the stand's and is not touched.
+
+The wait for a record follows that record's own run, never its name: names
+are reused run after run, and a record born under the same name while the
+first one goes is another one. Waiting for the name once held a stand's
+whole cleanup until the new record closed in its turn.
 
 Two principles hold everywhere:
 
