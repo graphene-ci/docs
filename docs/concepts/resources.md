@@ -91,6 +91,17 @@ run's teardown walks the run's closed records as well and takes down
 everything still alive under them — machines under a network the cloud
 refused are not left running.
 
+Teardown waits for a record only while a worker serves its queue. A record
+whose queue nobody polls for five minutes is buried — terminated, with the
+reason on it: on a machine that went away there is nothing left to remove,
+and waiting for an executor that cannot come would never end. The server's
+own queue is always served. An agent takes its machine's queues with it: when
+an agent record is deleted, everything still running on that machine is
+deleted first, whoever owns it, while the machine can still be served. A run
+that is over can be deleted through the API — `graphenectl delete run/<id>`
+takes down what it left behind; a running one is cancelled and tears itself
+down.
+
 Two principles hold everywhere:
 
 - **Ownership is given away — never taken.** A transfer is performed

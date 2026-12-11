@@ -41,7 +41,11 @@ sequenceDiagram
 ```
 
 Both paths run one and the same install script — two scripts would
-drift.
+drift. The script keeps trying to download the agent for seven minutes, a
+try every five seconds: the server may be restarting while the machine
+boots, and a script that gave up left that machine without an agent for
+good. The window is shorter than the agent record's connect timeout (ten
+minutes).
 
 ## Facts: what the machine is
 

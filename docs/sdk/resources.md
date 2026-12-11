@@ -144,7 +144,11 @@ creating a second one. The record keeps the spec it was created with: a
 redeclaration with another spec — another image, another config — is refused
 with `spec_mismatch` instead of silently running the old one. To replace the
 record, delete it (`graphenectl delete docker pg`, which the installation's
-rights govern); the next declaration creates it anew.
+rights govern); the next declaration creates it anew. The same holds for an
+artifact: a live record declared again with other bytes is refused with
+`spec_mismatch` instead of silently answering with the old ones. Artifact
+names are shared by every run of the pipeline in the namespace — a report
+kept per run needs the run in its name.
 
 A run that must reuse and must not deploy attaches without declaring:
 
@@ -179,8 +183,13 @@ and idle timeout all wait for the run. Refusals carry a stable code in an
 | `stand_leased` | the stand is in use; holdings, records and the stand stay |
 | `not_holder` | `release-lease` from a run that does not hold the lease |
 | `stand_missing` | `OnStand` names a stand that was never applied |
+| `transfer_refused` | the transfer's target is closed, or the request is invalid: final, not retried |
+| `spec_mismatch` | a live record of that name was declared with another spec |
 
 Waiting for a busy stand is the caller's queue: `acquire` answers at once.
+
+A run that is over can be deleted through the API: `graphenectl delete
+run/<id>` takes down what the run left behind.
 
 Ready-to-use implementations are documented in
 [Resource libraries](../libraries/index.md).

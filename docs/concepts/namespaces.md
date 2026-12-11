@@ -36,7 +36,8 @@ contours:
   whose tokens the installation issues and revokes itself
   (`graphenectl account token`, value shown once);
 - **runs and agents — minted tokens**: scoped to one run or one agent
-  record, expiring with it; verification needs no storage.
+  record, expiring with it; verification needs no storage. A run's token is
+  issued for a day; a run that lives longer keeps it while the run is open.
 
 Static config tokens (`admin`/`run`/`agent`) remain as the bootstrap
 and dev path — they map onto built-in roles.
