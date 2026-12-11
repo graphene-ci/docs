@@ -63,6 +63,21 @@ same options for subsequent instances.
 Crossplane managed resources often have no conditions immediately after apply;
 provide `WithReady` for the provider's real readiness signal.
 
+## What a check writes
+
+The record's checks are probes. The activity reads the object, judges it with
+the kind's `WithReady`, `WithFailed` and `WithDrifted`, and returns the
+judgement: whether the object exists, is ready or failed, and whether it
+changed since the record last kept it. The conditions travel only when their
+summary changed. The object itself enters the record's history twice: once
+when the record is ready and keeps it, and again after each change — that is
+when the drift check reads the whole object.
+
+A check of an unchanged object costs about 1.3 KB of history. Carrying the
+object on every check cost 21 KB for a managed resource the size of a virtual
+machine — 2.5 MB an hour per record at the default period, kept for the whole
+retention.
+
 What the controller says reaches a person while the object converges: each
 change of `status.conditions` is a `conditions` event of the record and a log
 line — a warning when a condition is `False` with a reason, for example

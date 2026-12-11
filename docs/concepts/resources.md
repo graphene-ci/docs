@@ -60,6 +60,18 @@ periodically reconciles the observed state against the desired one.
 Disappearance and divergence are a reason to recreate or converge;
 what counts as divergence is the resource library's knowledge.
 
+A record is a workflow, and its history is kept for the whole retention.
+What a periodic check returns decides its size: a check returns what it found
+out — a judgement, a status, a cursor — never the object it looked at. A
+Kubernetes record checks an unchanged object for about 1.3 KB of history; an
+earlier version carried the object itself, 21 KB per check.
+
+The entries of the kind dictionary are long-lived, and every continuation of
+their history carries the whole description of the kind again. They audit
+themselves once an hour; a manifest landing and a pipeline's deletion ask them
+for an audit at once. The `records` count of a kind entry is as of its last
+audit.
+
 ## Every resource has one owner
 
 The owner is the one a resource dies with: another resource, a run,
