@@ -96,9 +96,11 @@ $ curl -H "Authorization: Bearer $ADMIN_TOKEN" \
 ## Deletion does not finish
 
 Deletion finalizes children first. Use `tree` and inspect the first child still
-in deleting/failed state. A resource anchored to a permanently lost agent
-cannot execute finalize; automatic burial is not available. Preserve evidence
-before changing the external object manually.
+in deleting/failed state. A record whose queue no worker has polled for five
+minutes is buried by the server — terminated, with the reason on the record —
+and the deletion goes on; nothing is left for a hand. A run nobody serves is
+ended at once by `graphenectl run cancel <run-id>` or
+`graphenectl delete run/<run-id>`.
 
 ## Development stack
 

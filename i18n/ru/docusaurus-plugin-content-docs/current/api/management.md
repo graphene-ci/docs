@@ -41,7 +41,7 @@ System labels под `graphene.io/` нельзя задавать пользов
 | `GetRun` | run id | фаза прогона |
 | `WatchRun` | run id | текущий status, затем переходы до terminal |
 | `RunResult` | run id | ждёт и возвращает state прогона: `result` (частичный у упавшего) и `error` |
-| `CancelRun` | run id | просит cancellation с cleanup |
+| `CancelRun` | run id | просит cancellation с cleanup; ран, который никто не обслуживает, завершается сразу |
 | `RunStatus` | run id | фаза и pending activities с attempts, failure, heartbeat |
 
 Image делает run managed: worker запускает сервер. Params проверяются по

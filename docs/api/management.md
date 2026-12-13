@@ -42,7 +42,7 @@ one.
 | `GetRun` | run id | the run's phase |
 | `WatchRun` | run id | current status, then transitions to terminal |
 | `RunResult` | run id | waits and returns the run's state: `result` (partial for a run that failed) and `error` |
-| `CancelRun` | run id | requests cancellation with cleanup |
+| `CancelRun` | run id | requests cancellation with cleanup; a run nobody serves is ended at once |
 | `RunStatus` | run id | phase and pending activities with attempts, failure and heartbeat |
 
 An image makes the run managed: the server launches the worker. Params are

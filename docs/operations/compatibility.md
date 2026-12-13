@@ -37,7 +37,6 @@ bindings from the target server contract.
 - A manual start under `Queue` is refused while another run is active; the
   pending slot belongs to automatic triggers.
 - List watch in `graphenectl` polls; observation streams and run watch are push.
-- Permanently lost agent machines cannot yet be buried through supported CLI.
 - External KMS/Vault secret lifecycle is not available.
 
 Check [Current state](../start/current-state.md) before evaluating a design and

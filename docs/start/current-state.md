@@ -48,7 +48,6 @@ server, or follow [the development run](end-to-end.md) to execute it.
 | Embedded `dev` loop | `pipeline dev` and `run --dev` return an explicit not-implemented error |
 | Multi-architecture workers | Self-build currently targets Linux/amd64 |
 | Automatic agent bootstrap exchange | Agent identities must already be configured by the installation |
-| Dead-machine burial | Records anchored to a permanently lost machine require future operator tooling |
 | HA and disaster-recovery contract | No supported topology, sizing or recovery SLA is published |
 
 These limits must not be filled with guessed procedures. See

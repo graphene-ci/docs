@@ -36,8 +36,6 @@ agent, pipeline SDK, Studio и generated Management API bindings пока нет
 - Manual start при `Queue` отклоняется, пока активен другой run; pending slot
   принадлежит автоматическим triggers.
 - List watch в `graphenectl` поллит; observe streams и run watch работают push.
-- Безвозвратно потерянную agent machine пока нельзя похоронить поддерживаемым
-  CLI.
 - Lifecycle секретов через внешний KMS/Vault отсутствует.
 
 Перед оценкой дизайна прочитайте [Текущее состояние](../start/current-state.md),
