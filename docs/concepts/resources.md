@@ -107,7 +107,11 @@ Teardown waits for a record only while a worker serves its queue. A record
 whose queue nobody polls for five minutes is buried — terminated, with the
 reason on it: on a machine that went away there is nothing left to remove,
 and waiting for an executor that cannot come would never end. The server's
-own queue is always served. An agent takes its machine's queues with it: when
+own queue is always served. A record that cannot run is buried the same
+way, whatever serves its queue: one whose history no longer replays under
+the current code fails every workflow task, and five minutes after its
+delete, with a task failed and none completed since, it is terminated
+with the reason on it. An agent takes its machine's queues with it: when
 an agent record is deleted, everything still running on that machine is
 deleted first, whoever owns it, while the machine can still be served. A run
 that is over can be deleted through the API — `graphenectl delete run/<id>`
@@ -116,8 +120,11 @@ down. Everything that ends a run is a task of the run's own workflow, the
 cancel included: a run whose queue no worker serves cannot carry it out,
 so a cancel or a delete of such a run ends it at once, and what it left
 behind is taken down the same way. The server does the same by itself for
-a run that is over with records of it alive — Temporal ends a run at its history limit exactly so: on its
-tick it finds the records of a run that is over and tears them down. And
+an owner that is over with records of it alive: a run (Temporal ends a
+run at its history limit exactly so) or a stand (one that could not run
+is buried). On its tick it finds the records of such an owner and tears
+them down; an owner Temporal no longer knows, closed past its retention,
+is over. And
 it ends runs nobody serves: a run whose queue has had no worker for an
 hour is buried like a record. The hour is counted from the moment the
 queue is first seen without a worker, and a worker that comes resets it,
