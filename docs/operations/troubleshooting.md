@@ -99,9 +99,11 @@ Deletion finalizes children first. Use `tree` and inspect the first child still
 in deleting/failed state. A record whose queue no worker has polled for five
 minutes is buried by the server — terminated, with the reason on the record —
 and the deletion goes on; nothing is left for a hand. A record whose
-workflow task keeps failing — its history no longer replays under the
-current code — is buried the same way five minutes after its delete, and
-a stand that is over has its holdings taken down by the server's tick. A
+history no longer replays under the current code is terminated by its
+delete at once; one whose tasks fail for another reason is buried five
+minutes after its delete; `graphenectl delete` works for both, although
+the record cannot be read. A stand that is over has its holdings taken
+down by the server's tick. A
 run nobody serves is
 ended at once by `graphenectl run cancel <run-id>` or
 `graphenectl delete run/<run-id>`.

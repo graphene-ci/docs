@@ -107,17 +107,23 @@ Teardown waits for a record only while a worker serves its queue. A record
 whose queue nobody polls for five minutes is buried — terminated, with the
 reason on it: on a machine that went away there is nothing left to remove,
 and waiting for an executor that cannot come would never end. The server's
-own queue is always served. A record that cannot run is buried the same
-way, whatever serves its queue: one whose history no longer replays under
-the current code fails every workflow task, and five minutes after its
-delete, with a task failed and none completed since, it is terminated
-with the reason on it. A record like that cannot be asked anything, and
-nothing asks it: the delete handler first checks whether the record sits
-on a leased stand, and a stand whose tasks keep failing is taken as
-holding no lease — a lease is a command, and none runs on it — so a
-delete of such a stand is accepted and goes on to bury it. A buried
-artifact record takes its bytes with it: where it keeps them is read
-from the first event of its history. An
+own queue is always served. A record that cannot run is buried, whatever
+serves its queue. One whose history no longer replays under the current
+code fails every workflow task, and would fail every retry: its delete
+terminates it at once, with the reason on it. One whose tasks fail for
+another reason is given the grace after its delete, and terminated when a
+task has failed since and none completed. A buried artifact record takes
+its bytes with it: where it keeps them is read from the first event of
+its history.
+
+Such a record cannot be asked anything, and nothing asks it. `graphenectl
+delete` reads the record first, to say that it is already deleted or
+already finished; when the record cannot be read, it goes on to the door.
+The door's delete handler checks whether the record sits on a leased
+stand, and a stand whose tasks keep failing is taken as holding no lease
+— a lease is a command, and none runs on it. Once the record's workflow
+is over, the door answers "no record" for it, as it does for a completed
+one, so a waiting client sees the delete finish. An
 agent takes its machine's queues with it: when
 an agent record is deleted, everything still running on that machine is
 deleted first, whoever owns it, while the machine can still be served. A run
