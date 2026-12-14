@@ -111,7 +111,9 @@ own queue is always served. A record that cannot run is buried the same
 way, whatever serves its queue: one whose history no longer replays under
 the current code fails every workflow task, and five minutes after its
 delete, with a task failed and none completed since, it is terminated
-with the reason on it. An agent takes its machine's queues with it: when
+with the reason on it. A buried artifact record takes its bytes with
+it: where it keeps them is read from the first event of its history. An
+agent takes its machine's queues with it: when
 an agent record is deleted, everything still running on that machine is
 deleted first, whoever owns it, while the machine can still be served. A run
 that is over can be deleted through the API — `graphenectl delete run/<id>`
