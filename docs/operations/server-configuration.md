@@ -69,6 +69,7 @@ intervals:
   agent_heartbeat_seconds: 15
   sweep_seconds: 30
   reap_seconds: 10
+  burial_seconds: 300
 ```
 
 ## Network and dependencies
@@ -151,4 +152,30 @@ backend. Check them with [observability commands](../graphenectl/observe.md).
 Log levels are `debug`, `info`, `warn`, `error`; formats are `json` and
 `console`. Heartbeat controls agent liveness. Sweep and reap intervals drive
 background record and executor cleanup; reduce them only after measuring the
-extra control-plane load.
+extra control-plane load. `intervals.burial_seconds` is how long a record that
+nobody serves, or whose workflow tasks keep failing after its delete, is given
+before it is buried — terminated with the reason on it; an hour for a run whose
+queue has no worker.
+
+## The stop of the server
+
+The server is one pod: an agent's session lives in the memory of the one
+process the agent streams to, so a second pod would see every agent as not
+connected. A restart is therefore always a break, and the stop is ordered so
+that the break costs as little as possible:
+
+1. Stop accepting. The listeners close: nothing new connects, and the readiness
+   probe fails, so the Service stops routing to the pod. What is connected stays
+   connected.
+2. Drain, for at most five seconds. The server's workers take no new task; what
+   is in flight finishes and reports through the connections still open — an
+   agent's session, an executor's heartbeat. With nothing in flight this is
+   milliseconds; an installation with no running record may see a few seconds
+   while the workers' last polls run out.
+3. Telemetry ships, the lines of the drain included.
+4. The door closes for what is still connected.
+
+The last three lines of a stopping pod say how it went: `drained in=…`,
+`stopped door_closed_in=…`, both shipped to the telemetry backends. The cost of
+a restart is then the image pull and the agents' reconnect: nothing is served
+to new connections from the first step until the next pod answers.
