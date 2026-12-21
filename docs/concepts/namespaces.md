@@ -37,7 +37,10 @@ contours:
   (`graphenectl account token`, value shown once);
 - **runs and agents — minted tokens**: scoped to one run or one agent
   record, expiring with it; verification needs no storage. A run's token is
-  issued for a day; a run that lives longer keeps it while the run is open.
+  issued for a day. Past that it stays valid while the run holds anything:
+  the run is open, or a record it made is still alive (on a stand, for
+  instance), because the run's workers serve those records with the run's
+  token.
 
 Static config tokens (`admin`/`run`/`agent`) remain as the bootstrap
 and dev path — they map onto built-in roles.
