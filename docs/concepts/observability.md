@@ -77,7 +77,10 @@ endpoint wins). The intake overwrites the correlation attributes —
 credential, the path the executor's own telemetry takes. A workload cannot
 claim another run or namespace: whatever it wrote there is replaced. Its
 signals then answer to the run's `ref+query` like the executor's do, and
-`graphene.role` tells them apart.
+`graphene.role` tells them apart. The server copies these resource attributes
+onto every span that does not carry them itself: a trace is found by span
+tags, and a trace backend need not match resource attributes by them
+(VictoriaTraces does not under their plain names).
 
 The docker library also puts the W3C context of the activity that starts the
 container into its environment: `TRACEPARENT`, `TRACESTATE` and `BAGGAGE` (a
