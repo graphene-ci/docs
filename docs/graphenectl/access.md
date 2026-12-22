@@ -59,8 +59,6 @@ revision` or `update pipeline`; the bare `/v2/` ping needs only a known token,
 the catalog is closed to bindings. `/agent/binary` asks for `get agent` in the
 namespace named by `X-Graphene-Namespace` (default otherwise). An unknown token
 gets `401` with the registry challenge, a known one without the binding `403`.
-Prometheus `remote_write` (`/api/v1/write`) stays with run and administrator
-tokens: the door does not stamp a namespace on written series.
 
 On the native gRPC door the token opens the worker plane's pipeline and run
 surface in the namespace named by `x-graphene-namespace` (default otherwise):

@@ -58,8 +58,7 @@ namespace из пути репозитория: pull образа требует
 известного токена, каталог для bindings закрыт. `/agent/binary` требует
 `get agent` в namespace из `X-Graphene-Namespace` (иначе default).
 Неизвестный токен получает `401` с challenge registry, известный без binding —
-`403`. Prometheus `remote_write` (`/api/v1/write`) остаётся за токенами рана и
-администратора: дверь не ставит namespace на записываемые серии.
+`403`.
 
 На нативной gRPC-двери токен открывает поверхность пайплайнов и ранов worker
 plane в namespace из `x-graphene-namespace` (иначе default):
