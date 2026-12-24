@@ -86,7 +86,10 @@ its `_sum`, `_count` and the `+Inf` bucket. A NaN or infinite value — a
 summary quantile before its first observation — is not a reading and is left
 out. A failing endpoint is a warning in the record's log once per distinct
 failure, not every step. The beat's own `docker.container.cpu.percent` and
-`docker.container.memory.bytes` are gauges of its moment.
+`docker.container.memory.bytes` are gauges of its moment, read as
+`docker stats --no-stream` reads them: the CPU load over the second the
+daemon takes between two readings (100 is one core), the memory without the
+inactive page cache.
 
 ### Logs and the container's last words
 
