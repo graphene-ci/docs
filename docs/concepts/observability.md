@@ -40,6 +40,26 @@ not sampled by the beat, and its last lines and samples are read before it is
 removed. This makes library resources observable without each
 library inventing a transport.
 
+The labels a machine was declared with ride on everything it ships: a label
+`role` is the attribute `graphene.label.role` of the executor's logs, metrics
+and spans, of the readings scraped from its containers, of the telemetry its
+workloads send, and of the agent's own log. So a dashboard picks machines by
+what the pipeline called them, not by their names:
+
+```go
+pipeline.NewAgent(ctx, "x-1", pipeline.WithLabels(map[string]string{"role": "db"}))
+```
+
+```promql
+avg by ("graphene.agent") (rate({"node_cpu_seconds_total", "graphene.label.role"="db"}[1m]))
+```
+
+The label belongs to the machine's record: a run that attaches a machine from a
+stand sees the labels it was declared with. The executor and the agent take
+them when they start and when they connect; a label changed later shows after
+that. Labels under `graphene.io/` stay off telemetry, and a `graphene.label.*`
+a workload writes itself is dropped.
+
 ## One run, one trace
 
 A run is one trace. The span that starts the run workflow is its root, and
