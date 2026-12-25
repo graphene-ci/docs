@@ -96,7 +96,15 @@ record's `sync` command.
 | `Logs` | ref; since/until, limit, order, page_token, severities, stream, agent, entity, text; `query` — LogsQL inside the record (balanced, no pipe; not with follow), or raw without ref (admin) | records, dropped counts, a closing `page{returned, truncated, next_page_token}`; the fields apply to the live tail as to the history |
 | `LogFacets` | a Logs selection, fields, limit | per field, its values with record counts |
 | `Metrics` | ref, time range, step_seconds, follow; `query` — PromQL inside the record (backend `extra_filters`), or raw without ref (admin) | snapshot JSON, live OTLP, dropped counts |
+| `MetricSeries` | ref, time range, `by` labels, `labels` equalities, limit | which series the record has, without samples: the distinct values of `by` with a series count, `truncated` |
 | `Trace` | ref, follow, limit; `query` — Jaeger params inside the record, or raw without ref (admin) | snapshot JSON, live OTLP, dropped counts |
+
+`MetricSeries` is read off the backend's index, so it stays cheap where a
+PromQL query over the same window reads every point. A backend refuses a search
+that matches too many series — VictoriaMetrics above `-search.maxSeries`, 30,000
+by default, whatever the limit — with `INVALID_ARGUMENT`: read such a record in
+parts, one machine at a time (`labels: {"graphene.agent": "x-1"}`).
+VictoriaMetrics may round the window to whole days.
 
 Errors are codes: `INVALID_ARGUMENT` for a query, step or filter the door
 or the backend refuses (4xx), `UNAVAILABLE` for a backend that did not

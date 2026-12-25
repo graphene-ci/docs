@@ -95,7 +95,16 @@ Files read-only. Мутация source — движение Git ref и зате�
 | `Logs` | ref; since/until, limit, order, page_token, severities, stream, agent, entity, text; `query` — LogsQL внутри записи (сбалансированный, без пайпа; не вместе с follow), либо raw без ref (admin) | записи, dropped, закрывающий `page{returned, truncated, next_page_token}`; поля выборки действуют на live-хвост как на историю |
 | `LogFacets` | выборка Logs, fields, limit | по каждому полю — значения с числом записей |
 | `Metrics` | ref, time range, step_seconds, follow; `query` — PromQL внутри записи (backend `extra_filters`), либо raw без ref (admin) | snapshot JSON, live OTLP, dropped |
+| `MetricSeries` | ref, time range, метки `by`, равенства `labels`, limit | какие серии есть у записи, без точек: различные значения `by` с числом серий, `truncated` |
 | `Trace` | ref, follow, limit; `query` — параметры Jaeger внутри записи, либо raw без ref (admin) | snapshot JSON, live OTLP, dropped |
+
+`MetricSeries` читает индекс backend, поэтому остаётся дешёвым там, где
+PromQL-запрос за то же окно читает каждую точку. Backend отказывает в поиске,
+которому подошло слишком много серий, — VictoriaMetrics выше
+`-search.maxSeries`, по умолчанию 30 000, независимо от limit, — кодом
+`INVALID_ARGUMENT`: такую запись читают частями, по одной машине
+(`labels: {"graphene.agent": "x-1"}`). Окно VictoriaMetrics может округлить до
+целых суток.
 
 Ошибки — коды: `INVALID_ARGUMENT` — запрос, шаг или фильтр, который отвергла
 дверь или backend (4xx); `UNAVAILABLE` — backend не ответил или ответил
