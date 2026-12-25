@@ -35,9 +35,9 @@ attribute, one keyword per edge) together with its owner, so every row of a
 listing or a tree carries `flows` — for a live record and for a deleted one
 alike. The topology of a finished run is read from `graphenectl tree run/<id>
 --flows` or one `Tree` call, although the state of its deleted records is gone
-with their worker. The mirror is bounded by Temporal's 2 KiB per attribute:
-some 25–50 edges on one record; a record with more keeps them all in its
-state and shows none in the mirror.
+with their worker. A record may have any number of edges: a list too long for
+one attribute is mirrored into the record's memo instead, and a listing shows it
+the same way.
 
 Do not confuse resource flows with cross-pipeline control and data contracts:
 an upstream trigger starts another pipeline; an artifact transfers durable
