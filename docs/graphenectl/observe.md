@@ -193,7 +193,7 @@ No metrics recorded.
 ```console
 $ graphenectl metrics run logs-test-2
 METRIC                         N    VALUE      MIN      MAX  TREND     SERIES
-docker.container.memory.bytes  3  68.6MiB  68.6MiB  70.5MiB  ▄██▁      activity=docker.container.observe agent=db-1
+docker.container.memory.bytes  3  68.6MiB  68.6MiB  70.5MiB  ▄██▁      agent=db-1
 graphene.activity.seconds      2    9.46s    4.05s    9.46s  ▁████     activity=docker.job agent=db-1
                                2   38.86s   14.59s   38.86s  ▁▁▁▁█     activity=docker.job agent=runner-1
 stroppy.iterations_per_second        2493     2493     2493  ▁         activity=publish-metrics agent=runner-1
@@ -213,7 +213,7 @@ How to read a row:
 
 ```console
 $ graphenectl metrics run logs-test-2 -o wide
-docker.container.memory.bytes (average)  activity=docker.container.observe agent=db-1
+docker.container.memory.bytes (average)  agent=db-1
 70.5MiB ┤                  ██████████████████
         ┤                  ██████████████████
 69.6MiB ┤▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂██████████████████
