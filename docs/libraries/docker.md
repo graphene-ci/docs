@@ -79,8 +79,14 @@ Families keep the shape Prometheus stores them in, with their labels unchanged:
 | summary | `<name>{quantile}` — gauges; `<name>_sum`, `<name>_count` — counters |
 
 So `histogram_quantile(0.99, rate(sql_service_latency_bucket[1m]))` works over
-a scraped exporter as over any Prometheus. The scrape asks for the text
-exposition; native (sparse) histograms exist only in the protobuf one, so an
+a scraped exporter as over any Prometheus. The scrape asks for the classic text
+exposition first and takes OpenMetrics from a server that speaks nothing else
+(Trino); both give the same shapes, and OpenMetrics' `_created` lines are not
+series. A server that wants a user gets it from the target's URL —
+`http://graphene:@localhost:8080/metrics` goes as Basic auth. The target is part
+of the record's spec, which anyone who may read the record sees, so a real
+password does not belong in it. Native (sparse) histograms exist only in the
+protobuf exposition, so an
 exporter's classic buckets are what ships, and a native-only histogram ships
 its `_sum`, `_count` and the `+Inf` bucket. A NaN or infinite value — a
 summary quantile before its first observation — is not a reading and is left

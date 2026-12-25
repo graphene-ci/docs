@@ -79,8 +79,14 @@ id := web.Ready(ctx).Id
 | summary | `<name>{quantile}` — gauges; `<name>_sum`, `<name>_count` — counters |
 
 Поэтому `histogram_quantile(0.99, rate(sql_service_latency_bucket[1m]))`
-работает по scraped экспортёру как по любому Prometheus. Scrape просит
-текстовую exposition; native (sparse) histograms есть только в protobuf, так
+работает по scraped экспортёру как по любому Prometheus. Scrape сначала просит
+классическую текстовую exposition, а OpenMetrics берёт у сервера, который
+ничего другого не отдаёт (Trino); форма серий одинакова, строки `_created` из
+OpenMetrics сериями не становятся. Серверу, которому нужен пользователь, его
+передаёт URL цели: `http://graphene:@localhost:8080/metrics` уходит как Basic
+auth. Цель — часть спеки записи, её видит каждый, кто может читать запись,
+поэтому настоящему паролю там не место. Native (sparse) histograms есть только
+в protobuf, так
 что уходят классические бакеты экспортёра, а native-only гистограмма уходит
 своими `_sum`, `_count` и бакетом `+Inf`. NaN или бесконечность — квантиль
 summary до первого наблюдения — не показание и пропускается. Недоступный
