@@ -69,6 +69,11 @@ activities. Before the start each of those records was a trace of its own, tied
 to the run by the `graphene.run` attribute only; the attribute still carries the
 correlation where a trace cannot.
 
+The run has a span over its whole life, `RunWorkflow:<pipeline>`. A record has
+none: it may stay open for weeks and has no end to measure. What it does hangs
+directly under the span that started it, however often a worker loads the
+record again.
+
 The parent is set at start and never after. A signal or an update that arrives
 from elsewhere — `graphenectl`, another record, a timer — opens its span in the
 signaler's trace and does not move the running record into it. For the same
