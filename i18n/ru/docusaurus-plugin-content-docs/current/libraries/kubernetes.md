@@ -81,6 +81,7 @@ Conditions едут только тогда, когда изменилась и�
 `status.conditions` — событие `conditions` записи и строка лога (warning, если
 condition `False` с причиной, например
 `Synced=False (ReconcileError: Quota limit compute.ssdDisks.size exceeded)`).
+Ран, который ждёт объект, показывает тот же отказ в `graphenectl run status`.
 Упавшая декларация — по таймауту или по ошибке `WithFailed` на наблюдении —
 несёт последние conditions в своей ошибке и не повторяется: повтор создал бы
 объект заново и прождал бы тот же отказ. Упавшая декларация убирает свой объект

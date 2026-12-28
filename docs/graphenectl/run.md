@@ -145,6 +145,19 @@ run perf-nightly-20260903-112341  running
     last heartbeat: 8s ago
 ```
 
+A step that waits for a record names it and its phase. For a Kubernetes object it
+also carries what the controller refuses with, as long as it keeps saying so:
+
+```console
+$ graphenectl run status tpch-20261229-001
+run tpch-20261229-001  running
+  k8s.entity.declare  started  attempt 1
+    doing: k8s.compute.example.org.v1beta1.Instance/compute-3: creating, LastAsyncOperation=False (ApplyFailure: not enough resources in zone)
+    last heartbeat: 12s ago
+```
+
+The line may lag behind the record by up to a minute.
+
 A run that ended has nothing in flight; `status` then says how it went —
 when and how long, how many activities completed, and what failed:
 

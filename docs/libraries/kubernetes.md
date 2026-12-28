@@ -82,6 +82,8 @@ What the controller says reaches a person while the object converges: each
 change of `status.conditions` is a `conditions` event of the record and a log
 line — a warning when a condition is `False` with a reason, for example
 `Synced=False (ReconcileError: Quota limit compute.ssdDisks.size exceeded)`.
+The run that waits for the object shows the same refusal in `graphenectl run
+status`.
 A declaration that fails — the timeout, or `WithFailed` returning an error on
 an observation — carries the last observed conditions in its error and is not
 retried: declaring again would create the object anew and wait out the same

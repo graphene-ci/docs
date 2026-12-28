@@ -145,6 +145,19 @@ run perf-nightly-20260903-112341  running
     last heartbeat: 8s ago
 ```
 
+Шаг, который ждёт запись, называет её и фазу. Для объекта Kubernetes там же
+то, чем отказывает контроллер, пока он это повторяет:
+
+```console
+$ graphenectl run status tpch-20261229-001
+run tpch-20261229-001  running
+  k8s.entity.declare  started  attempt 1
+    doing: k8s.compute.example.org.v1beta1.Instance/compute-3: creating, LastAsyncOperation=False (ApplyFailure: not enough resources in zone)
+    last heartbeat: 12s ago
+```
+
+Строка может отставать от записи примерно на минуту.
+
 У завершившегося рана незавершённых activity нет; `status` тогда говорит, как
 он прошёл — когда и сколько длился, сколько activity завершилось и что упало:
 
